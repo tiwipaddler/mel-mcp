@@ -10,9 +10,10 @@ import csv
 import ipaddress
 import socket
 import sys
+import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from mel_mcp.config import settings
@@ -20,6 +21,8 @@ from mel_mcp.countries import canonical_countries, country_code, split_countries
 from mel_mcp.metadata import ManifestError, append_to_manifest, load_manifest, update_manifest
 
 MAX_BYTES = 50 * 1024 * 1024
+# Some publishers throttle repeated downloads from the same host.
+SITE_GAP_SECONDS = 15
 USER_AGENT = "Mozilla/5.0 (compatible; mel-evidence-mcp; research use)"
 # IATI format attribute → whether to try the link. Blank means unknown, so try.
 SUPPORTED_FORMATS = ("application/pdf", "application/vnd.oasis.opendocument.text", "")
@@ -29,6 +32,52 @@ ODT_MIMETYPE = b"application/vnd.oasis.opendocument.text"
 
 class SkipDocument(Exception):
     pass
+
+
+def _document_url(url: str) -> str:
+    """Unwrap a PDF.js viewer link before checking or opening its target."""
+    try:
+        parts = urlsplit(url)
+        if parts.scheme in ("http", "https") and parts.hostname and parts.path.endswith(
+            "/pdf.js/web/viewer.html"
+        ):
+            files = parse_qs(parts.query).get("file", [])
+            if len(files) == 1:
+                return urljoin(url, files[0])
+    except ValueError:
+        pass  # The downloader reports malformed links.
+    return url
+
+
+class Pacer:
+    """Downloads with a gap between requests to the same site and one retry."""
+
+    def __init__(self, gap: float, opener=None, sleep=time.sleep, clock=time.monotonic):
+        self.gap, self.opener, self.sleep, self.clock = gap, opener, sleep, clock
+        self.last: dict[str, float] = {}
+
+    def _wait(self, url: str) -> None:
+        site = urlsplit(url).hostname
+        if not site:
+            return
+        if site in self.last:
+            self.sleep(max(0.0, self.last[site] + self.gap - self.clock()))
+        self.last[site] = self.clock()
+
+    def download(self, url: str) -> tuple[bytes, str]:
+        url = _document_url(url)
+        try:
+            self._wait(url)
+        except ValueError as exc:
+            raise SkipDocument("not a valid link") from exc
+        try:
+            return download_document(url, self.opener)
+        except SkipDocument as exc:
+            if str(exc) not in ("HTTP 403", "HTTP 429"):
+                raise
+        self.sleep(4 * self.gap)
+        self._wait(url)
+        return download_document(url, self.opener)
 
 
 def check_url(url: str, resolve=socket.getaddrinfo) -> None:
@@ -81,8 +130,13 @@ def recent_enough(doc: dict, since_year: int, include_undated: bool = False) -> 
 
 def looks_supported(doc: dict) -> bool:
     """A link that may be a PDF or OpenDocument text file, judged by its label or URL."""
-    url = doc.get("url", "").lower().split("?")[0]
-    return doc.get("format", "").lower() in SUPPORTED_FORMATS or url.endswith(SUPPORTED_EXTENSIONS)
+    url = doc.get("url", "")
+    target = _document_url(url)
+    return (
+        target != url
+        or doc.get("format", "").lower() in SUPPORTED_FORMATS
+        or url.lower().split("?")[0].endswith(SUPPORTED_EXTENSIONS)
+    )
 
 
 def file_kind(data: bytes) -> str | None:
@@ -233,13 +287,14 @@ def main(argv: list[str] | None = None, opener=None) -> None:
     target_dir = settings.docs_dir / "iati"
     target_dir.mkdir(parents=True, exist_ok=True)
     added, skipped, entries = 0, [], []
+    pacer = Pacer(SITE_GAP_SECONDS, opener)
     for doc in candidates:
         if added >= args.limit:
             break
         path = existing_file(target_dir, doc)
         if path is None:
             try:
-                data, kind = download_document(doc["url"], opener)
+                data, kind = pacer.download(doc["url"])
             except SkipDocument as exc:
                 skipped.append((doc, str(exc)))
                 continue

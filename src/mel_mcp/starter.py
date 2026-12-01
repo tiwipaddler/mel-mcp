@@ -12,51 +12,21 @@ import argparse
 import csv
 import shutil
 import tempfile
-import time
 from pathlib import Path
-from urllib.parse import urlparse
 
 from mel_mcp import ingest
 from mel_mcp.config import ROOT, Settings, settings
 from mel_mcp.countries import country_code
 from mel_mcp.documents import DocumentIndex
-from mel_mcp.download_docs import SkipDocument, download_document
+from mel_mcp.download_docs import SITE_GAP_SECONDS, Pacer, SkipDocument
 from mel_mcp.metadata import MANIFEST_COLUMNS, ManifestError, append_to_manifest, load_manifest
 from mel_mcp.reading import load_document
 from mel_mcp.tables import read_csv
 
 PACK = ROOT / "starter" / "kenya-agriculture"
-# Between downloads from the same site. Some sites, such as the African Development Bank's,
-# refuse downloads that come faster; one second apart, most of theirs failed.
-SITE_GAP_SECONDS = 15
 PACK_FILES = ("manifest.csv", "indicators.csv")
 REPORT_LIST = "reports.txt"  # the links chosen for the pack, one per line
 MIN_TEXT = 2000  # characters; less usually means a scanned report with no text layer
-
-
-class Pacer:
-    """Downloads with a gap between requests to the same site, and tries a refused one again."""
-
-    def __init__(self, gap: float, opener=None, sleep=time.sleep, clock=time.monotonic):
-        self.gap, self.opener, self.sleep, self.clock = gap, opener, sleep, clock
-        self.last: dict[str, float] = {}
-
-    def _wait(self, url: str) -> None:
-        site = urlparse(url).netloc
-        if site in self.last:
-            self.sleep(max(0.0, self.last[site] + self.gap - self.clock()))
-        self.last[site] = self.clock()
-
-    def download(self, url: str) -> tuple[bytes, str]:
-        self._wait(url)
-        try:
-            return download_document(url, self.opener)
-        except SkipDocument as exc:
-            if str(exc) not in ("HTTP 403", "HTTP 429"):
-                raise
-        self.sleep(4 * self.gap)  # a busy site often lets the same request through a minute later
-        self._wait(url)
-        return download_document(url, self.opener)
 
 
 def _stem(file: str) -> str:

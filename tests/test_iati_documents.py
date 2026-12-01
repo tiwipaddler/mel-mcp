@@ -16,6 +16,7 @@ PDF = b"%PDF-1.4\n% fake report\n"
 @pytest.fixture
 def documents(mel_settings, tmp_path, monkeypatch):
     monkeypatch.setattr(download_docs, "settings", mel_settings)
+    monkeypatch.setattr(download_docs, "SITE_GAP_SECONDS", 0)
     xml = tmp_path / "activities.xml"
     xml.write_text(IATI_XML, encoding="utf-8")
     prepare_iati.main([str(xml)])
@@ -112,6 +113,52 @@ def test_failed_downloads_are_reported_not_fatal(documents, mel_settings, capsys
     download_docs.main([], opener=opener)
     out = capsys.readouterr().out
     assert "HTTP 404" in out and "Downloaded 0 file(s)" in out
+
+
+def test_downloads_viewer_target_and_paces_requests(mel_settings, monkeypatch):
+    first = "https://example.org/first.pdf"
+    viewer = "https://example.org/pdf.js/web/viewer.html?file=%2Freports%2Fsecond.pdf"
+    second = "https://example.org/reports/second.pdf"
+    docs = [
+        {"url": first, "format": "application/pdf", "file": "first.pdf"},
+        {"url": viewer, "format": "text/html", "file": "second.pdf"},
+    ]
+    monkeypatch.setattr(download_docs, "settings", mel_settings)
+    monkeypatch.setattr(download_docs, "load_documents", lambda _: docs)
+    monkeypatch.setattr(download_docs, "manifest_entry", lambda doc, name: (doc["url"], name))
+    entries = []
+    monkeypatch.setattr(
+        download_docs, "append_to_manifest", lambda path, rows: entries.extend(rows) or len(rows)
+    )
+    now = 0.0
+    requests = []
+
+    def sleep(delay):
+        nonlocal now
+        now += delay
+
+    def opener(request, timeout):
+        requests.append((request.full_url, now))
+        if requests == [(first, 0.0)]:
+            raise HTTPError(first, 403, "Forbidden", {}, None)
+        return io.BytesIO(PDF)
+
+    pacer = download_docs.Pacer
+    monkeypatch.setattr(
+        download_docs, "Pacer", lambda gap, opener: pacer(gap, opener, sleep, lambda: now)
+    )
+
+    download_docs.main([], opener=opener)
+
+    assert requests == [(first, 0.0), (first, 60.0), (second, 75.0)]
+    assert entries == [(first, "first.pdf"), (viewer, "second.pdf")]
+    assert (mel_settings.docs_dir / "iati" / "second.pdf").read_bytes() == PDF
+
+
+def test_pdfjs_target_still_has_to_be_public():
+    viewer = "https://example.org/pdf.js/web/viewer.html?file=http%3A%2F%2F127.0.0.1%2Ffile.pdf"
+    with pytest.raises(download_docs.SkipDocument, match="private or local network address"):
+        download_docs.Pacer(0).download(viewer)
 
 
 def test_oversized_files_are_rejected(monkeypatch):
