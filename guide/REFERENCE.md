@@ -39,7 +39,7 @@ It can also read four **resources** (the document list, valid filter values, dat
 | Principle | How it's built |
 |---|---|
 | **Fixed operations only** | The assistant never writes SQL. It picks a dataset, variable, statistic and breakdown, and a tested query does the rest |
-| **No personal data returned** | The data dictionary is the access policy: `id` and `exclude` variables are never listed, queried or profiled, and groups under `MIN_CELL_SIZE` are suppressed without revealing their size |
+| **No personal data from surveys** | The data dictionary is the access policy: `id` and `exclude` variables are never listed, queried or profiled, and groups under `MIN_CELL_SIZE` are suppressed without revealing their size. This covers survey data only. Report passages come back as written, so check reports for names and other personal details before you index them |
 | **Rules in code, not in instructions** | Dictionary roles, typed parameters and value checks are enforced by the server, whatever the assistant is told |
 | **Citations in the tool output** | Title, page, phase, year and n come back with every passage, so the assistant has them to cite |
 | **Only usable indicator data** | A period is usable only with a target above 0, a reported actual, real dates (IATI often uses 1900 as a placeholder), a % of target between 0 and 500, an actual that isn't just the baseline repeated, and whole numbers for counts. Usable figures can carry cautions (no published baseline, an actual of 0 or equal to the target, a wrong unit, figures copied between indicators, a period starting before the years asked about), and the assistant checks those against the reports |

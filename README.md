@@ -4,7 +4,7 @@
 
 **Ask your programme's evidence a question. Get an answer you can check.**
 
-MEL Evidence connects an AI assistant such as Claude to your evaluation and progress reports, your indicator tracker and your survey data. Every claim comes back with its source, and a link that opens the report at the page cited. Indicator figures are checked against the reports before they are used. Survey data is only ever seen as totals and averages.
+MEL Evidence connects an AI assistant such as Claude to your evaluation and progress reports, your indicator tracker and your survey data. Every claim comes back with its source, and a link that opens the report at the page cited. Indicator figures with common data problems are flagged, so they can be checked against the reports. Survey data is only ever seen as totals and averages.
 
 Built for monitoring, evaluation and learning (MEL) teams. It runs on your own computer, with your own files.
 
@@ -56,7 +56,7 @@ Click any citation in the answer and check the page for yourself. When you're re
 
 ## What it does for you
 
-- **Does the tracker match the reports?** Each figure is checked. Copied targets, missing baselines, impossible dates and implausible percentages are flagged, and the report's figure is used when the two disagree.
+- **Does the tracker match the reports?** Each figure is checked. Copied targets, missing baselines, impossible dates and implausible percentages are flagged, and the assistant is told to use the report's figure when the two disagree.
 - **Why did our projects miss their targets?** Themes across projects and study phases, each with cited examples.
 - **What do we already know about this?** A quick, cited answer for a donor, a new colleague or a programme manager.
 - **Can we compare these two survey rounds?** Totals, averages and shares by group, after a check for variables that were renamed, recoded or measured in different units.
@@ -64,9 +64,9 @@ Click any citation in the answer and check the page for yourself. When you're re
 
 ## What it will not do
 
-- **Show anyone's individual survey answers.** The assistant only gets totals, averages and shares, and groups smaller than ten people are hidden. Names, phone numbers and IDs are marked in the data dictionary and can't be queried at all.
+- **Show anyone's individual survey answers.** The assistant only gets totals, averages and shares, and groups smaller than ten people are hidden. Columns marked `id` or `exclude` in the data dictionary, such as names, phone numbers and IDs, can't be queried at all. Those roles are first guessed from column names, so check the dictionary after preparing a survey and before you ask about it.
 - **Write its own database queries.** It picks a dataset, a variable and a statistic, and a tested query does the rest (`surveys.py`).
-- **Use a tracker figure without checking it.** A period counts only with a real target, a reported actual, real dates and a plausible result (`indicators.py`).
+- **Hand over a tracker figure without its checks.** Every period comes marked usable or not, with the reasons: a real target, a reported actual, real dates and a plausible result (`indicators.py`).
 - **Make up a source.** Citations come from the tools, and the instructions forbid inventing a link. A report with no link is cited by its file.
 - **Send your files anywhere.** It runs on your computer. Only the passages and figures the assistant asks for go to the AI service you connect, and every request is logged in `logs/audit.jsonl`.
 

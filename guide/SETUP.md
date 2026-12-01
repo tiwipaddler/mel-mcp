@@ -133,6 +133,8 @@ python -m pytest -q
 mel-starter load
 ```
 
+If you installed Python 3.12, use `py -3.12 -m venv venv` instead of `py -3.11 -m venv venv`.
+
 If PowerShell refuses to run `Activate.ps1`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then try again.
 
 On Windows the environment keeps its programs in `venv\Scripts\`, not `venv/bin/`, so read `venv/bin/...` in this guide as `venv\Scripts\...`. `mel-mcp-config claude-desktop` prints settings with the right Windows path.

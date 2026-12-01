@@ -13,11 +13,13 @@ If you loaded the starter pack, its files are in `docs/`, `data/` and `db/`. To 
 1. Put the files in your docs folder (`docs/` unless you changed `DOCS_DIR`). Subfolders are fine.
    - **PDFs must contain text.** Scanned PDFs (pictures of pages) need OCR first; otherwise nothing can be found in them.
    - OpenDocument text files (.odt) work too, including their tables.
-2. Describe each file in the manifest (`docs/manifest.csv`). Start from the template:
+2. Describe each file in the manifest (`docs/manifest.csv`). If it already exists, for example because you loaded the starter pack, add your rows to it. Otherwise start from the template:
 
    ```bash
-   cp examples/manifest.example.csv docs/manifest.csv
+   cp -n examples/manifest.example.csv docs/manifest.csv
    ```
+
+   `-n` stops `cp` from overwriting a manifest that's already there.
 
    Then edit it in Excel, Numbers, LibreOffice or a text editor, keeping one row per file:
 
@@ -65,10 +67,11 @@ If you loaded the starter pack, its files are in `docs/`, `data/` and `db/`. To 
 
 ### Your own indicator tracker
 
-If you track targets and actuals yourself, save them as `data/indicators.csv` with **one row per indicator per reporting period**. Start from the template:
+If you track targets and actuals yourself, save them as `data/indicators.csv` with **one row per indicator per reporting period**. If that file already exists, for example because you loaded the starter pack, add your rows to it, or keep a copy (`cp data/indicators.csv data/indicators.backup.csv`) before replacing it. Otherwise start from the template:
 
 ```bash
-cp examples/indicators.example.csv data/indicators.csv
+mkdir -p data
+cp -n examples/indicators.example.csv data/indicators.csv
 ```
 
 | Column | What to put |
