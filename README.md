@@ -16,7 +16,7 @@ How long a portfolio question takes depends on where the evidence sits. If the f
 
 That checking is harder than it looks. Norad's [practical guide to portfolio-level MEL](https://norad.no/contentassets/edb6d72917a84b70bf1bed3283586efc/evaluation_brief_a-practical-guide-to-monitoring-evaluation-and-learning-at-a-portfolio-level.pdf) (2024) notes that "it's challenging to use standardised indicators effectively" and that "the evidence may be contradictory or ambiguous". In practice:
 
-- **Indicator trackers are often wrong in ways nobody notices.** A target gets copied into the actual column, dates are left as placeholders, or a count of registered farmers is reported as beneficiaries. The tracker says 100% and the report says 0%.
+- **Indicator trackers are often wrong in ways nobody notices.** A target gets copied into the actual column, dates are left as placeholders, or a count of registered farmers is reported as beneficiaries. The tracker can show 248% of target when the report says the project fell well short.
 - **General AI chat tools answer fluently but can't be checked.** They don't show where a figure came from, they mix up projects and study phases, and they shouldn't be handed raw survey data.
 
 MEL Evidence works on that middle ground. It reads across the reports, checks the tracker against them, and shows you every source.
@@ -25,12 +25,14 @@ MEL Evidence works on that middle ground. It reads across the reports, checks th
 
 The [Kenya starter pack](starter/kenya-agriculture/README.md) loads 25 public reports from 12 agriculture projects, with the projects' indicator data from IATI. Asked why the projects were delayed or missed targets, and whether the indicators show it, the assistant [answered with themes and cited examples](examples/kenya-agriculture-delays.md), then checked the tracker against the reports. Some of what it caught:
 
-| The indicator tracker says | The reports say |
-|---|---|
-| Enable Youth: 1,250 of 1,250 trained in business incubation, and $50m of $50m leveraged through the Risk Guarantee Fund (both 100%) | 0% progress on both ([progress report, June 2025, p. 4](https://www.afdb.org/sites/default/files/documents/projects-and-operations/kenya-_enable_youth_kenya-_p-ke-aaz-014-ipr-june_2025.pdf#page=4)) |
-| AEFPF-K: 3,228,491 farmers received certified seed (248% of target) | That is the number registered on the e-voucher system. 389,080 beneficiaries are attributed to the project ([completion report, p. 5](https://www.afdb.org/sites/default/files/documents/projects-and-operations/kenya-_african_emergency_food_production_facility-kenya_aefpf-k-_p-ke-a00-002-pcr-november_2024.pdf#page=5)) |
-| AEFPF-K: 293,442 t of fertiliser distributed (49% of target) | The final figure is 341,651 t, 57% ([completion report, p. 5](https://www.afdb.org/sites/default/files/documents/projects-and-operations/kenya-_african_emergency_food_production_facility-kenya_aefpf-k-_p-ke-a00-002-pcr-november_2024.pdf#page=5)) |
-| Kenya Water Security and Climate Resilience Project: 25 indicators | None can be used: every period "ends" in 1900 and most targets are 0. The results are in the [completion report](https://documents.worldbank.org/curated/en/099122425102515384/pdf/BOSIB-24e62aba-6021-41bf-82e8-bc2d425ba9ef.pdf#page=17) instead |
+| The indicator tracker says | The reports say | Verdict |
+|---|---|---|
+| Enable Youth: 200 of 1,200 youth agribusinesses established (16.7%) | 200 of 1,200 ([progress report, June 2025, p. 3](https://www.afdb.org/sites/default/files/documents/projects-and-operations/kenya-_enable_youth_kenya-_p-ke-aaz-014-ipr-june_2025.pdf#page=3)) | Matches |
+| African Emergency Food Production Facility (AEFPF-K): 3,228,491 farmers received certified seed (248% of target) | That is the government's national e-voucher registration figure. The project's own count is 389,080, "way below the end-target" ([completion report, p. 5](https://www.afdb.org/sites/default/files/documents/projects-and-operations/kenya-_african_emergency_food_production_facility-kenya_aefpf-k-_p-ke-a00-002-pcr-november_2024.pdf#page=5)) | The tracker hides the shortfall |
+| AEFPF-K: 20,081 of 35,000 t of certified seed distributed (57%) | 962.5 t against a 20,000 t target ([completion report, p. 6](https://www.afdb.org/sites/default/files/documents/projects-and-operations/kenya-_african_emergency_food_production_facility-kenya_aefpf-k-_p-ke-a00-002-pcr-november_2024.pdf#page=6)) | The tracker understates the shortfall |
+| AEFPF-K: 293,442 of 600,000 t of fertiliser distributed (49%) | The final figure is 341,651 t, 57% ([completion report, p. 6](https://www.afdb.org/sites/default/files/documents/projects-and-operations/kenya-_african_emergency_food_production_facility-kenya_aefpf-k-_p-ke-a00-002-pcr-november_2024.pdf#page=6)) | Use the report's figure |
+| AEFPF-K: 0 of 4,000 extension workers trained | "Missing data" ([completion report, p. 6](https://www.afdb.org/sites/default/files/documents/projects-and-operations/kenya-_african_emergency_food_production_facility-kenya_aefpf-k-_p-ke-a00-002-pcr-november_2024.pdf#page=6)) | The 0 means nothing was reported, not nothing achieved |
+| Kenya Water Security and Climate Resilience Project: 25 indicators, none usable (placeholder 1900 dates, targets of 0, text instead of numbers) | 2,457 of 3,095 ha irrigated (79%) and 8,142 of 11,133 farmers reached (73%) ([completion report review, p. 10](https://documents.worldbank.org/curated/en/099051526122584470/pdf/P117635-9bf7728d-7c1c-44c3-ba0a-c460082a1291.pdf#page=10)) | The tracker can't show it; use the reports |
 
 Each link opens the report at the page cited, so you can check a finding yourself in a few seconds.
 
