@@ -8,7 +8,7 @@ MEL Evidence connects an AI assistant such as Claude to your evaluation and prog
 
 Built for monitoring, evaluation and learning (MEL) teams. It runs on your own computer, with your own files.
 
-<!-- Demo GIF goes here: an answer in Claude Code with its citation links and the tracker-against-report table. Save it as guide/demo.gif and add: <p align="center"><img src="guide/demo.gif" alt="..." width="800"></p> -->
+<p align="center"><img src="guide/demo.gif" alt="Asking a question about Kenyan agriculture projects: the answer compares indicator tracker figures with the reports, and a citation link opens the report at the cited page" width="800"></p>
 
 ## Why MEL teams need it
 
