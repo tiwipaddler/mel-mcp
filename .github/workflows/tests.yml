@@ -7,23 +7,36 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
-      - name: Install
+      - name: Prepare CI requirements
         # The tests use a stand-in for the search model, so PyTorch and sentence-transformers
         # (several GB) are left out. Everything else is installed at the pinned versions.
+        shell: python
         run: |
-          grep -v -E '^(torch|sentence-transformers|transformers)==' requirements.txt > ci-requirements.txt
-          pip install -r ci-requirements.txt
-          pip install -e . --no-deps
+          from pathlib import Path
+
+          excluded = (b"torch==", b"sentence-transformers==", b"transformers==")
+          requirements = Path("requirements.txt").read_bytes().splitlines(keepends=True)
+          Path("ci-requirements.txt").write_bytes(
+              b"".join(line for line in requirements if not line.startswith(excluded))
+          )
+      - name: Install CI dependencies
+        run: python -m pip install -r ci-requirements.txt
+      - name: Install package
+        run: python -m pip install -e . --no-deps
       - name: Lint
-        run: |
-          ruff check src tests
-          ruff format --check src tests
+        run: python -m ruff check src tests
+      - name: Check formatting
+        run: python -m ruff format --check src tests
       - name: Test
-        run: pytest -q
+        run: python -m pytest -q
